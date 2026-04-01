@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Технолэнд — Справочник педагога</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Mulish:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ── RESET ── */
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f7fa;
+  --white:#ffffff;
+  --ink:#141c2e;
+  --muted:#6b7a99;
+  --line:#e2e8f3;
+
+  --g1:#0ea5e9;   --g1d:#0369a1;   --g1l:#e0f2fe;
+  --g2:#f59e0b;   --g2d:#b45309;   --g2l:#fef3c7;
+  --g3:#10b981;   --g3d:#059669;   --g3l:#d1fae5;
+
+  --ch1:#3b82f6; --ch2:#ec4899; --ch3:#f97316;
+  --ch4:#8b5cf6; --ch5:#06b6d4; --ch6:#ef4444;
+
+  --correct:#16a34a; --correctl:#dcfce7;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:'Mulish',sans-serif;min-height:100vh}
+
+/* ── SIDEBAR ── */
+#sidebar{
+  position:fixed;top:0;left:0;width:220px;height:100vh;
+  background:var(--ink);z-index:100;
+  display:flex;flex-direction:column;overflow-y:auto;
+}
+.sb-logo{padding:22px 18px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-logo h1{font-family:'Bebas Neue',sans-serif;font-size:22px;color:#fff;letter-spacing:2px;line-height:1.1}
+.sb-logo p{font-size:10px;color:rgba(255,255,255,.4);letter-spacing:2px;text-transform:uppercase;margin-top:4px}
+.sb-section{padding:12px 10px 4px;font-size:9px;color:rgba(255,255,255,.3);letter-spacing:3px;text-transform:uppercase}
+.sb-btn{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 16px;margin:2px 8px;
+  border-radius:8px;cursor:pointer;text-decoration:none;
+  font-size:12px;font-weight:700;color:rgba(255,255,255,.6);
+  transition:all .18s;border:none;background:none;width:calc(100% - 16px);text-align:left;
+}
+.sb-btn:hover{background:rgba(255,255,255,.08);color:#fff}
+.sb-btn.active{color:#fff}
+.sb-btn .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sb-btn .num{font-family:'Bebas Neue',sans-serif;font-size:16px;min-width:20px;color:rgba(255,255,255,.3);line-height:1}
+.sb-btn.active .num{color:#fff}
+.sb-divider{height:1px;background:rgba(255,255,255,.06);margin:8px 16px}
+
+/* ── MAIN ── */
+#main{margin-left:220px;min-height:100vh}
+
+/* ── PAGES ── */
+.page{display:none;animation:pageIn .3s ease}
+.page.active{display:block}
+@keyframes pageIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── PAGE HEADER ── */
+.page-hero{
+  padding:40px 40px 32px;
+  position:relative;overflow:hidden;
+}
+.page-hero::before{
+  content:'';position:absolute;top:-40px;right:-40px;
+  width:280px;height:280px;border-radius:50%;
+  background:var(--hero-col,#3b82f6);
+  opacity:.07;
+}
+.page-hero .ch-num{font-family:'Bebas Neue',sans-serif;font-size:13px;letter-spacing:4px;color:var(--hero-col,#3b82f6);margin-bottom:8px}
+.page-hero h2{font-family:'Bebas Neue',sans-serif;font-size:42px;color:var(--ink);letter-spacing:1px;line-height:1}
+.page-hero .subj{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:4px 14px;border-radius:20px;background:var(--hero-bg,#eff6ff);font-size:11px;font-weight:800;color:var(--hero-col,#3b82f6);letter-spacing:1px}
+.page-hero .legend-box{
+  margin-top:20px;padding:16px 20px;
+  background:var(--white);border-radius:12px;
+  border-left:4px solid var(--hero-col,#3b82f6);
+  font-size:14px;line-height:1.7;color:var(--muted);font-style:italic;
+  box-shadow:0 2px 8px rgba(0,0,0,.06);
+}
+.page-hero .legend-box strong{color:var(--ink);font-style:normal}
+
+/* ── CONTENT ── */
+.page-body{padding:0 40px 48px}
+
+/* ── GROUP TABS ── */
+.group-tabs{display:flex;gap:8px;margin-bottom:24px;flex-wrap:wrap}
+.gtab{
+  padding:7px 18px;border-radius:20px;cursor:pointer;
+  font-size:12px;font-weight:800;letter-spacing:1px;
+  border:2px solid var(--line);color:var(--muted);
+  transition:all .18s;
+}
+.gtab:hover{border-color:var(--hero-col,#3b82f6);color:var(--hero-col,#3b82f6)}
+.gtab.active{background:var(--hero-col,#3b82f6);border-color:var(--hero-col,#3b82f6);color:#fff}
+.g-panel{display:none}.g-panel.active{display:block;animation:pageIn .25s ease}
+
+/* ── PLAYER CARDS ── */
+.players-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:900px){.players-grid{grid-template-columns:1fr}}
+
+.pcard{
+  background:var(--white);border-radius:14px;
+  border:1px solid var(--line);overflow:hidden;
+  box-shadow:0 2px 8px rgba(0,0,0,.05);
+  transition:box-shadow .2s;
+}
+.pcard:hover{box-shadow:0 4px 18px rgba(0,0,0,.1)}
+.pcard-head{
+  display:flex;align-items:center;gap:10px;
+  padding:12px 16px;border-bottom:1px solid var(--line);
+}
+.pcard-icon{font-size:20px}
+.pcard-name{font-weight:800;font-size:13px;color:var(--ink)}
+.pcard-lbl{font-size:11px;color:var(--muted);margin-top:1px}
+.pcard-body{padding:14px 16px}
+.task-text{font-size:14px;line-height:1.7;color:var(--ink);margin-bottom:10px}
+.task-text strong{color:var(--hero-col,#3b82f6)}
+
+/* algorithm box */
+.algo-box{
+  background:var(--bg);border:1px solid var(--line);
+  border-radius:8px;padding:10px 14px;
+  font-size:13px;line-height:1.9;color:var(--ink);
+  margin-bottom:10px;font-family:'Courier New',monospace;
+}
+.algo-box .kw{color:var(--ch4);font-weight:700}
+.algo-box .indent{padding-left:16px;color:var(--muted)}
+
+/* draw steps */
+.draw-steps{display:flex;flex-direction:column;gap:4px;margin-bottom:10px}
+.draw-step{display:flex;gap:8px;font-size:13px;line-height:1.5}
+.ds-n{font-weight:800;color:var(--hero-col,#3b82f6);min-width:20px}
+
+/* answer badge */
+.answer{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:20px;
+  background:var(--correctl);color:var(--correct);
+  font-size:12px;font-weight:800;letter-spacing:.5px;
+  margin-top:4px;
+}
+
+/* same-badge */
+.same-badge{
+  display:inline-flex;align-items:center;gap:4px;
+  padding:3px 10px;border-radius:10px;
+  background:#f1f5f9;color:var(--muted);
+  font-size:10px;font-weight:700;letter-spacing:1px;
+  margin-bottom:8px;
+}
+
+/* ── HOME PAGE ── */
+.home-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;padding:32px 40px}
+@media(max-width:1100px){.home-grid{grid-template-columns:1fr 1fr}}
+.hcard{
+  background:var(--white);border-radius:16px;border:1px solid var(--line);
+  padding:24px;cursor:pointer;transition:all .2s;
+  box-shadow:0 2px 8px rgba(0,0,0,.04);
+}
+.hcard:hover{transform:translateY(-3px);box-shadow:0 8px 28px rgba(0,0,0,.1)}
+.hcard-num{font-family:'Bebas Neue',sans-serif;font-size:40px;line-height:1}
+.hcard-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:.5px;margin:4px 0 8px}
+.hcard-subj{font-size:11px;color:var(--muted);font-weight:700;letter-spacing:1px}
+.hcard-bar{height:3px;border-radius:2px;margin-top:16px}
+
+/* ── CODE TABLE ── */
+.code-table{
+  background:var(--ink);border-radius:14px;padding:24px;
+  display:flex;gap:12px;justify-content:center;flex-wrap:wrap;
+  margin:24px 0;
+}
+.code-cell{text-align:center;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:10px;padding:12px 16px;min-width:80px}
+.cc-ch{font-size:10px;color:rgba(255,255,255,.4);letter-spacing:2px;margin-bottom:6px}
+.cc-dig{font-family:'Bebas Neue',sans-serif;font-size:36px;color:#fff;line-height:1}
+
+/* ── SECTION DIVIDER ── */
+.sdiv{
+  display:flex;align-items:center;gap:12px;margin:28px 0 18px;
+}
+.sdiv-line{flex:1;height:1px;background:var(--line)}
+.sdiv-label{font-size:10px;font-weight:800;letter-spacing:3px;color:var(--muted);text-transform:uppercase;white-space:nowrap}
+
+/* ── RESPONSIVE ── */
+@media(max-width:700px){
+  #sidebar{width:100%;height:auto;position:sticky;flex-direction:row;flex-wrap:wrap;padding:8px}
+  #main{margin-left:0}
+  .home-grid{grid-template-columns:1fr;padding:16px}
+  .page-hero{padding:24px}
+  .page-body{padding:0 16px 32px}
+  .players-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══ SIDEBAR ═══ -->
+<div id="sidebar">
+  <div class="sb-logo">
+    <h1>ТЕХНОЛЭНД</h1>
+    <p>Справочник педагога</p>
+  </div>
+
+  <div class="sb-section">Главы</div>
+  <button class="sb-btn active" onclick="nav('home')" id="btn-home">
+    <span class="num">🏠</span> Главная
+  </button>
+
+  <div class="sb-divider"></div>
+
+  <button class="sb-btn" onclick="nav('ch1')" id="btn-ch1">
+    <span class="num">1</span>
+    <div><div>Логический мост</div><div style="font-size:9px;opacity:.5;margin-top:1px">Математика</div></div>
+  </button>
+  <button class="sb-btn" onclick="nav('ch2')" id="btn-ch2">
+    <span class="num">2</span>
+    <div><div>Робот-художник</div><div style="font-size:9px;opacity:.5;margin-top:1px">English + Информатика</div></div>
+  </button>
+  <button class="sb-btn" onclick="nav('ch3')" id="btn-ch3">
+    <span class="num">3</span>
+    <div><div>Реактор</div><div style="font-size:9px;opacity:.5;margin-top:1px">Математика</div></div>
+  </button>
+  <button class="sb-btn" onclick="nav('ch4')" id="btn-ch4">
+    <span class="num">4</span>
+    <div><div>Алгоритм</div><div style="font-size:9px;opacity:.5;margin-top:1px">Информатика + English</div></div>
+  </button>
+  <button class="sb-btn" onclick="nav('ch5')" id="btn-ch5">
+    <span class="num">5</span>
+    <div><div>Язык роботов</div><div style="font-size:9px;opacity:.5;margin-top:1px">Информатика</div></div>
+  </button>
+  <button class="sb-btn" onclick="nav('ch6')" id="btn-ch6">
+    <span class="num">6</span>
+    <div><div>Финальный сигнал</div><div style="font-size:9px;opacity:.5;margin-top:1px">Математика</div></div>
+  </button>
+
+  <div class="sb-divider"></div>
+  <div class="sb-section">Код</div>
+  <button class="sb-btn" onclick="nav('code')" id="btn-code">
+    <span class="num">🔐</span> Ответы и код
+  </button>
+</div>
+
+<!-- ═══ MAIN ═══ -->
+<div id="main">
+
+<!-- HOME -->
+<div class="page active" id="page-home">
+  <div style="padding:40px 40px 20px">
+    <div style="font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:1px;line-height:1">ОПЕРАЦИЯ<br><span style="color:var(--ch1)">«ТЕХНОЛЭНД»</span></div>
+    <p style="margin-top:10px;font-size:15px;color:var(--muted);max-width:560px;line-height:1.7">Справочник педагога со всеми заданиями для трёх групп. Задания Игроков 1–3 одинаковые для всех групп. Игрок 4 — разный.</p>
+
+    <div style="display:flex;gap:12px;margin-top:20px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--g1l);border-radius:20px;font-size:12px;font-weight:800;color:var(--g1d)">🔵 Группа 1 — РАЗВИВАЕМ</div>
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--g2l);border-radius:20px;font-size:12px;font-weight:800;color:var(--g2d)">🟠 Группа 2 — ТЕХНОЛЭНД</div>
+      <div style="display:flex;align-items:center;gap:8px;padding:8px 16px;background:var(--g3l);border-radius:20px;font-size:12px;font-weight:800;color:var(--g3d)">🟢 Группа 3 — ВМЕСТЕ</div>
+    </div>
+  </div>
+
+  <div class="home-grid">
+    <div class="hcard" onclick="nav('ch1')" style="--hc:var(--ch1)">
+      <div class="hcard-num" style="color:var(--ch1)">01</div>
+      <div class="hcard-title">Логический мост</div>
+      <div class="hcard-subj">🔢 Математика</div>
+      <div style="margin-top:10px;font-size:12px;color:var(--muted);line-height:1.6">Сложение/вычитание до 100 · Разрядные слагаемые · Загадка «Свечи» · Числовые ряды</div>
+      <div class="hcard-bar" style="background:var(--ch1)"></div>
+    </div>
+    <div class="hcard" onclick="nav('ch2')" >
+      <div class="hcard-num" style="color:var(--ch2)">02</div>
+      <div class="hcard-title">Робот-художник</div>
+      <div class="hcard-subj">🎨 English + Информатика</div>
+      <div style="margin-top:10px;font-size:12px;color:var(--muted);line-height:1.6">Алгоритм рисования на английском · Каждый рисует свои шаги · Подсчёт фигур</div>
+      <div class="hcard-bar" style="background:var(--ch2)"></div>
+    </div>
+    <div class="hcard" onclick="nav('ch3')">
+      <div class="hcard-num" style="color:var(--ch3)">03</div>
+      <div class="hcard-title">Реактор</div>
+      <div class="hcard-subj">✖️ Математика</div>
+      <div style="margin-top:10px;font-size:12px;color:var(--muted);line-height:1.6">Загадки на умножение и деление · Найди неизвестное · Закономерности</div>
+      <div class="hcard-bar" style="background:var(--ch3)"></div>
+    </div>
+    <div class="hcard" onclick="nav('ch4')">
+      <div class="hcard-num" style="color:var(--ch4)">04</div>
+      <div class="hcard-title">Алгоритм спасения</div>
+      <div class="hcard-subj">💻 Информатика + English</div>
+      <div style="margin-top:10px;font-size:12px;color:var(--muted);line-height:1.6">Find the mistake · Put in order · Count commands · Всё на английском</div>
+      <div class="hcard-bar" style="background:var(--ch4)"></div>
+    </div>
+    <div class="hcard" onclick="nav('ch5')">
+      <div class="hcard-num" style="color:var(--ch5)">05</div>
+      <div class="hcard-title">Язык роботов</div>
+      <div class="hcard-subj">🔀 Информатика</div>
+      <div style="margin-top:10px;font-size:12px;color:var(--muted);line-height:1.6">Ветвление ЕСЛИ…ТО…ИНАЧЕ · Цикл ПОВТОРЯЙ N РАЗ · Алгоритм → фигура</div>
+      <div class="hcard-bar" style="background:var(--ch5)"></div>
+    </div>
+    <div class="hcard" onclick="nav('ch6')">
+      <div class="hcard-num" style="color:var(--ch6)">06</div>
+      <div class="hcard-title">Финальный сигнал</div>
+      <div class="hcard-subj">🏙️ Математика</div>
+      <div style="margin-top:10px;font-size:12px;color:var(--muted);line-height:1.6">Задачи в 2 действия · Деление с остатком · Игрок 4 — разные задачи по группам</div>
+      <div class="hcard-bar" style="background:var(--ch6)"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CHAPTER 1 ═══ -->
+<div class="page" id="page-ch1" style="--hero-col:var(--ch1);--hero-bg:#eff6ff">
+  <div class="page-hero">
+    <div class="ch-num">ГЛАВА 1 · МАТЕМАТИКА</div>
+    <h2>🌉 ЛОГИЧЕСКИЙ МОСТ</h2>
+    <span class="subj">Цифра кода: 8</span>
+    <div class="legend-box"><strong>Рэй:</strong> «Мост рассыпался! Каждая плита держится на числах. Без вашей помощи дорога к серверу закрыта навсегда. Решите задачи — и мост починится!»</div>
+  </div>
+  <div class="page-body">
+    <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-label">Игроки 1–3 одинаковые для всех групп</div><div class="sdiv-line"></div></div>
+    <div class="players-grid">
+      <div class="pcard">
+        <div class="pcard-head"><div class="pcard-icon">🔵</div><div><div class="pcard-name">Игрок 1</div><div class="pcard-lbl">Задача про город</div></div></div>
+        <div class="pcard-body">
+          <div class="same-badge">📋 ВСЕ ГРУППЫ</div>
+          <div class="task-text">В Технолэнде было <strong>47 домов</strong>. Построили ещё <strong>36</strong>. Сколько домов стало?</div>
+          <div class="answer">✅ 83</div>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="pcard-head"><div class="pcard-icon">🟢</div><div><div class="pcard-name">Игрок 2</div><div class="pcard-lbl">Задача про город</div></div></div>
+        <div class="pcard-body">
+          <div class="same-badge">📋 ВСЕ ГРУППЫ</div>
+          <div class="task-text">На улице было <strong>91 фонарь</strong>. Во время аварии погасли <strong>54</strong>. Сколько фонарей горит?</div>
+          <div class="answer">✅ 37</div>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="pcard-head"><div class="pcard-icon">🟡</div><div><div class="pcard-name">Игрок 3</div><div class="pcard-lbl">Разрядные слагаемые</div></div></div>
+        <div class="pcard-body">
+          <div class="same-badge">📋 ВСЕ ГРУППЫ</div>
+          <div class="task-text">В складе <strong>68 деталей</strong>. Запиши как сумму разрядных слагаемых.</div>
+          <div class="answer">✅ 60 + 8</div>
+        </div>
+      </div>
+      <div class="pcard" style="grid-row:span 3">
+        <div class="pcard-head"><div class="pcard-icon">🔴</div><div><div class="pcard-name">Игрок 4</div><div class="pcard-lbl">🕯️ Загадка «Свечи» + числовой ряд</div></div></div>
+        <div class="pcard-body">
+          <div class="task-text" style="background:#fef9c3;border:1px solid #fde047;border-radius:8px;padding:10px 12px;margin-bottom:12px">
+            🕯️ <strong>Загадка для всех вместе:</strong><br>В комнате горело 50 свечей, 20 из них задули. Сколько останется?
+            <div class="answer" style="margin-top:8px">✅ 20 (задутые не сгорят — остальные 30 догорят!)</div>
+          </div>
+          <div class="sdiv" style="margin:14px 0 10px"><div class="sdiv-line"></div><div class="sdiv-label">Числовой ряд — разный</div><div class="sdiv-line"></div></div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="padding:10px 12px;background:var(--g1l);border-radius:8px;border-left:3px solid var(--g1)">
+              <div style="font-size:10px;font-weight:800;color:var(--g1d);letter-spacing:1px;margin-bottom:4px">🔵 ГРУППА 1</div>
+              <div class="task-text" style="margin:0">25, 32, 39, 46, … <strong>(+7)</strong></div>
+              <div class="answer" style="margin-top:6px">✅ 53</div>
+            </div>
+            <div style="padding:10px 12px;background:var(--g2l);border-radius:8px;border-left:3px solid var(--g2)">
+              <div style="font-size:10px;font-weight:800;color:var(--g2d);letter-spacing:1px;margin-bottom:4px">🟠 ГРУППА 2</div>
+              <div class="task-text" style="margin:0">64, 57, 50, 43, … <strong>(−7)</strong></div>
+              <div class="answer" style="margin-top:6px">✅ 36</div>
+            </div>
+            <div style="padding:10px 12px;background:var(--g3l);border-radius:8px;border-left:3px solid var(--g3)">
+              <div style="font-size:10px;font-weight:800;color:var(--g3d);letter-spacing:1px;margin-bottom:4px">🟢 ГРУППА 3</div>
+              <div class="task-text" style="margin:0">12, 18, 24, 30, … <strong>(+6)</strong></div>
+              <div class="answer" style="margin-top:6px">✅ 36</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CHAPTER 2 ═══ -->
+<div class="page" id="page-ch2" style="--hero-col:var(--ch2);--hero-bg:#fdf2f8">
+  <div class="page-hero">
+    <div class="ch-num">ГЛАВА 2 · ENGLISH + ИНФОРМАТИКА</div>
+    <h2>🎨 РОБОТ-ХУДОЖНИК</h2>
+    <span class="subj">Цифра кода: 3</span>
+    <div class="legend-box"><strong>Байт:</strong> «Жители забыли, как выглядят их помощники! Компьютер нарисует их — но только если получит команды на английском!»</div>
+  </div>
+  <div class="page-body">
+    <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-label">Выберите группу</div><div class="sdiv-line"></div></div>
+    <div class="group-tabs">
+      <button class="gtab active" onclick="showGroup('ch2','g1',this)">🔵 Группа 1 — РОБОТ</button>
+      <button class="gtab" onclick="showGroup('ch2','g2',this)">🟠 Группа 2 — СОБАКА</button>
+      <button class="gtab" onclick="showGroup('ch2','g3',this)">🟢 Группа 3 — ДОМ</button>
+    </div>
+
+    <!-- G1: ROBOT -->
+    <div class="g-panel active" id="ch2-g1">
+      <div class="players-grid">
+        <div class="pcard">
+          <div class="pcard-head"><div class="pcard-icon">🔵</div><div><div class="pcard-name">Игрок 1</div><div class="pcard-lbl">Рисует шаги 1–2</div></div></div>
+          <div class="pcard-body">
+            <div class="draw-steps">
+              <div class="draw-step"><span class="ds-n">1.</span>Draw a big <strong>square</strong> for the body.</div>
+              <div class="draw-step"><span class="ds-n">2.</span>Draw two long <strong>rectangles</strong> for the arms.</div>
+            </div>
+            <div class="answer">✅ Рисует, передаёт планшет</div>
+          </div>
+        </div>
+        <div class="pcard">
+          <div class="pcard-head"><div class="pcard-icon">🟢</div><div><div class="pcard-name">Игрок 2</div><div class="pcard-lbl">Рисует шаги 3–4</div></div></div>
+          <div class="pcard-body">
+            <div class="draw-steps">
+              <div class="draw-step"><span class="ds-n">3.</span>Draw two small <strong>circles</strong> for the hands.</div>
+              <div class="draw-step"><span class="ds-n">4.</span>Draw a big <strong>circle</strong> for the head.</div>
+            </div>
+            <div class="answer">✅ Рисует, передаёт планшет</div>
+          </div>
+        </div>
+        <div class="pcard">
+          <div class="pcard-head"><div class="pcard-icon">🟡</div><div><div class="pcard-name">Игрок 3</div><div class="pcard-lbl">Рисует шаги 5–6</div></div></div>
+          <div class="pcard-body">
+            <div class="draw-steps">
+              <div class="draw-step"><span class="ds-n">5.</span>Draw two <strong>eyes</strong> on the head.</div>
+              <div class="draw-step"><span class="ds-n">6.</span>Draw a <strong>rectangle</strong> for the mouth.</div>
+            </div>
+            <div class="answer">✅ Рисует, передаёт планшет</div>
+          </div>
+        </div>
+        <div class="pcard">
+          <div class="pcard-head"><div class="pcard-icon">🔴</div><div><div class="pcard-name">Игрок 4</div><div class="pcard-lbl">Рисует шаги 7–8, потом считает</div></div></div>
+          <div class="pcard-body">
+            <div class="draw-steps">
+              <div class="draw-step"><span class="ds-n">7.</span>Draw two small <strong>antennas</strong> on the head.</div>
+              <div class="draw-step"><span class="ds-n">8.</span><strong>Colour</strong> the body blue and the head red.</div>
+            </div>
+            <div style="margin-top:10px;font-size:13px;font-weight:700">Считает вместе с группой:</div>
+            <div class="answer" style="margin-top:6px;display:block">✅ circles = 3 &nbsp;|&nbsp; rectangles = 3</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- G2: DOG -->
+    <div class="g-panel" id="ch2-g2">
+      <div class="players-grid">
+        <div class="pcard">
+          <div class="pcard-head"><div class="pcard-icon">🔵</div><div><div class="pcard-name">Игрок 1</div><div class="pcard-lbl">Рисует шаги 1–2</div></div></div>
+          <div class="pcard-body">
+            <div class="draw-steps">
+              <div class="draw-step"><span class="ds-n" style="color:var(--g2d)">1.</span>Draw a big <strong>circle</strong> for the body.</div>
+              <div class="draw-step"><span class="ds-n" style="color:var(--g2d)">2.</span>Draw a smaller <strong>circle</strong> for the head.</div>
+            </div>
+            <div class="answer">✅ Рисует, передаёт планшет</div>
+          </div>
+        </div>
+        <div class="pcard">
+          <div class="pcard-head"><div class="pcard-icon">🟢</div><div><div class="pcard-name">Игрок 2</div><div class="pcard-lbl">Рисует шаги 3–4</div></div></div>
+          <div class="pcard-body">
+            <div class="draw-steps">
+              <div class="draw-step"><span class="ds-n" style="color:var(--g2d)">3.</span>Draw two small <strong>circles</strong> for the eyes.</div>
+              <div class="draw-step"><span class="ds-n" style="color:var(--g2d)">4.</span>Draw a small <strong>oval</strong> for the nose.</div>
+            </div>
+            <div class="answer">✅ Рисует, передаёт планшет</div>
+          </div>
+        </div>
+        <div class="pcard">
+          <div class="pcard-head"><div class="pcard-icon">🟡</div><div><div class="pcard-name">Игрок 3</div><div class="pcard-lbl">Рисует шаги 5–6</div></div></div>
+          <div class="pcard-body">
+            <div class="draw-steps">
+              <div class="draw-step"><span class="ds-n" style="color:var(--g2d)">5.</span>Draw four <strong>rectangles</strong> for the legs.</div>
+              <div class="draw-step"><span class="ds-n" style="color:var(--g2d)">6.</span>Draw two big <strong>triangles</strong> for the ears.</div>
+            </div>
+            <div class="answer">✅ Рисует, передаёт планшет</div>
+          </div>
+        </div>
+        <div class="pcard">
+          <div class="pcard-head"><div class="pcard-icon">🔴</div><div><div class="pcard-name">Игрок 4</div><div class="pcard-lbl">Рисует шаги 7–8, потом считает</div></div></div>
+          <div class="pcard-body">
+            <div class="draw-steps">
+              <div class="draw-step"><span class="ds-n" style="color:var(--g2d)">7.</span>Draw a curved line for the <strong>tail</strong>.</div>
+              <div class="draw-step"><span class="ds-n" style="color:var(--g2d)">8.</span><strong>Colour</strong> the body brown and the nose black.</div>
+            </div>
+            <div style="margin-top:10px;font-size:13px;font-weight:700">Считает вместе с группой:</div>
+            <div class="answer" style="margin-top:6px;display:block">✅ circles = 4 &nbsp;|&nbsp; rectangles = 4</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- G3: HOUSE -->
+    <div class="g-panel" id="ch2-g3">
+      <div class="players-grid">
+        <div class="pcard">
+          <div class="pcard-head"><div class="pcard-icon">🔵</div><div><div class="pcard-name">Игрок 1</div><div class="pcard-lbl">Рисует шаги 1–2</div></div></div>
+          <div class="pcard-body">
+            <div class="draw-steps">
+              <div class="draw-step"><span class="ds-n" style="color:var(--g3d)">1.</span>Draw a big <strong>square</strong> for the walls.</div>
+              <div class="draw-step"><span class="ds-n" style="color:var(--g3d)">2.</span>Draw a big <strong>triangle</strong> on top for the roof.</div>
+            </div>
+            <div class="answer">✅ Рисует, передаёт планшет</div>
+          </div>
+        </div>
+        <div class="pcard">
+          <div class="pcard-head"><div class="pcard-icon">🟢</div><div><div class="pcard-name">Игрок 2</div><div class="pcard-lbl">Рисует шаги 3–4</div></div></div>
+          <div class="pcard-body">
+            <div class="draw-steps">
+              <div class="draw-step"><span class="ds-n" style="color:var(--g3d)">3.</span>Draw a <strong>rectangle</strong> for the door.</div>
+              <div class="draw-step"><span class="ds-n" style="color:var(--g3d)">4.</span>Draw two small <strong>squares</strong> for the windows.</div>
+            </div>
+            <div class="answer">✅ Рисует, передаёт планшет</div>
+          </div>
+        </div>
+        <div class="pcard">
+          <div class="pcard-head"><div class="pcard-icon">🟡</div><div><div class="pcard-name">Игрок 3</div><div class="pcard-lbl">Рисует шаги 5–6</div></div></div>
+          <div class="pcard-body">
+            <div class="draw-steps">
+              <div class="draw-step"><span class="ds-n" style="color:var(--g3d)">5.</span>Draw a small <strong>circle</strong> for the doorknob.</div>
+              <div class="draw-step"><span class="ds-n" style="color:var(--g3d)">6.</span>Draw a <strong>rectangle</strong> for the chimney.</div>
+            </div>
+            <div class="answer">✅ Рисует, передаёт планшет</div>
+          </div>
+        </div>
+        <div class="pcard">
+          <div class="pcard-head"><div class="pcard-icon">🔴</div><div><div class="pcard-name">Игрок 4</div><div class="pcard-lbl">Рисует шаги 7–8, потом считает</div></div></div>
+          <div class="pcard-body">
+            <div class="draw-steps">
+              <div class="draw-step"><span class="ds-n" style="color:var(--g3d)">7.</span>Draw a small <strong>circle</strong> for smoke.</div>
+              <div class="draw-step"><span class="ds-n" style="color:var(--g3d)">8.</span><strong>Colour</strong> the roof red and the walls yellow.</div>
+            </div>
+            <div style="margin-top:10px;font-size:13px;font-weight:700">Считает вместе с группой:</div>
+            <div class="answer" style="margin-top:6px;display:block">✅ squares = 3 &nbsp;|&nbsp; circles = 2</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CHAPTER 3 ═══ -->
+<div class="page" id="page-ch3" style="--hero-col:var(--ch3);--hero-bg:#fff7ed">
+  <div class="page-hero">
+    <div class="ch-num">ГЛАВА 3 · МАТЕМАТИКА</div>
+    <h2>⚡ ЭНЕРГЕТИЧЕСКИЙ РЕАКТОР</h2>
+    <span class="subj">Цифра кода: 7</span>
+    <div class="legend-box"><strong>Рэй:</strong> «Реактор мигает красным! Только математика охладит его. Каждый игрок — своя загадка. Найдите неизвестное — и город получит энергию!»</div>
+  </div>
+  <div class="page-body">
+    <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-label">Игроки 1–3 одинаковые для всех групп</div><div class="sdiv-line"></div></div>
+    <div class="players-grid">
+      <div class="pcard">
+        <div class="pcard-head"><div class="pcard-icon">🔵</div><div><div class="pcard-name">Игрок 1</div><div class="pcard-lbl">Загадка про город</div></div></div>
+        <div class="pcard-body">
+          <div class="same-badge">📋 ВСЕ ГРУППЫ</div>
+          <div class="task-text">🔍 Несколько заводов выпускают по <strong>7 роботов</strong> в день. За день выпустили <strong>42 робота</strong>. Сколько заводов?</div>
+          <div class="answer">✅ 6 (42 ÷ 7 = 6)</div>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="pcard-head"><div class="pcard-icon">🟢</div><div><div class="pcard-name">Игрок 2</div><div class="pcard-lbl">Загадка про город</div></div></div>
+        <div class="pcard-body">
+          <div class="same-badge">📋 ВСЕ ГРУППЫ</div>
+          <div class="task-text">🔍 Рэй разложил батареи в ящики по <strong>8 штук</strong>. Ящиков получилось <strong>7</strong>. Сколько батарей всего?</div>
+          <div class="answer">✅ 56 (7 × 8 = 56)</div>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="pcard-head"><div class="pcard-icon">🟡</div><div><div class="pcard-name">Игрок 3</div><div class="pcard-lbl">Загадка про город</div></div></div>
+        <div class="pcard-body">
+          <div class="same-badge">📋 ВСЕ ГРУППЫ</div>
+          <div class="task-text">🔍 В каждом из <strong>9 кварталов</strong> одинаковое число домов. Всего <strong>63 дома</strong>. Сколько в одном квартале?</div>
+          <div class="answer">✅ 7 (63 ÷ 9 = 7)</div>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="pcard-head"><div class="pcard-icon">🔴</div><div><div class="pcard-name">Игрок 4</div><div class="pcard-lbl">Загадки — разные закономерности</div></div></div>
+        <div class="pcard-body">
+          <div class="sdiv" style="margin:0 0 12px"><div class="sdiv-line"></div><div class="sdiv-label">Числовые ряды</div><div class="sdiv-line"></div></div>
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="padding:10px 12px;background:var(--g1l);border-radius:8px;border-left:3px solid var(--g1)">
+              <div style="font-size:10px;font-weight:800;color:var(--g1d);letter-spacing:1px;margin-bottom:4px">🔵 ГРУППА 1</div>
+              <div class="task-text" style="margin:0">3, 6, 9, 12, … <strong>(+3)</strong></div>
+              <div class="answer" style="margin-top:6px">✅ 15</div>
+            </div>
+            <div style="padding:10px 12px;background:var(--g2l);border-radius:8px;border-left:3px solid var(--g2)">
+              <div style="font-size:10px;font-weight:800;color:var(--g2d);letter-spacing:1px;margin-bottom:4px">🟠 ГРУППА 2</div>
+              <div class="task-text" style="margin:0">15, 8, 13, 6, 11, … <strong>(−7, +5)</strong></div>
+              <div class="answer" style="margin-top:6px">✅ 4</div>
+            </div>
+            <div style="padding:10px 12px;background:var(--g3l);border-radius:8px;border-left:3px solid var(--g3)">
+              <div style="font-size:10px;font-weight:800;color:var(--g3d);letter-spacing:1px;margin-bottom:4px">🟢 ГРУППА 3</div>
+              <div class="task-text" style="margin:0">2, А, 4, Б, 6, В, <strong>?</strong>, Г, <strong>?</strong>, Д</div>
+              <div class="answer" style="margin-top:6px">✅ 8 и 10</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CHAPTER 4 ═══ -->
+<div class="page" id="page-ch4" style="--hero-col:var(--ch4);--hero-bg:#f5f3ff">
+  <div class="page-hero">
+    <div class="ch-num">ГЛАВА 4 · ИНФОРМАТИКА + ENGLISH</div>
+    <h2>💻 АЛГОРИТМ СПАСЕНИЯ</h2>
+    <span class="subj">Цифра кода: 3</span>
+    <div class="legend-box"><strong>Байт:</strong> «Робот-строитель завис! Алгоритм нарушен. Помогите восстановить порядок шагов. Осторожно — все задания на английском языке!»</div>
+  </div>
+  <div class="page-body">
+    <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-label">Все задания одинаковые для всех групп, кроме Игрока 4</div><div class="sdiv-line"></div></div>
+    <div class="players-grid">
+      <div class="pcard">
+        <div class="pcard-head"><div class="pcard-icon">🔵</div><div><div class="pcard-name">Игрок 1</div><div class="pcard-lbl">Find the mistake</div></div></div>
+        <div class="pcard-body">
+          <div class="same-badge">📋 ВСЕ ГРУППЫ</div>
+          <div class="algo-box">
+            1. Lay the foundation<br>
+            2. <span style="color:#ef4444;font-weight:700">Move in the residents ← ошибка!</span><br>
+            3. Build the walls<br>
+            4. Build the roof
+          </div>
+          <div class="task-text">Which step is in the wrong place?</div>
+          <div class="answer">✅ Step 2 — residents go LAST</div>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="pcard-head"><div class="pcard-icon">🟢</div><div><div class="pcard-name">Игрок 2</div><div class="pcard-lbl">Put in order 1–4</div></div></div>
+        <div class="pcard-body">
+          <div class="same-badge">📋 ВСЕ ГРУППЫ</div>
+          <div class="task-text">Algorithm: "Build a house". Расставь номера:</div>
+          <div class="algo-box">
+            Move in the residents<br>
+            Lay the foundation<br>
+            Build the walls<br>
+            Build the roof
+          </div>
+          <div class="answer">✅ 4 — 1 — 2 — 3</div>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="pcard-head"><div class="pcard-icon">🟡</div><div><div class="pcard-name">Игрок 3</div><div class="pcard-lbl">Count commands</div></div></div>
+        <div class="pcard-body">
+          <div class="same-badge">📋 ВСЕ ГРУППЫ</div>
+          <div class="algo-box">
+            1. Step forward<br>
+            2. Turn right<br>
+            3. <span style="color:var(--ch4);font-weight:700">Step forward</span><br>
+            4. <span style="color:var(--ch4);font-weight:700">Step forward</span><br>
+            5. Turn left<br>
+            6. Pick up the brick
+          </div>
+          <div class="task-text">How many times did the robot "step forward"?</div>
+          <div class="answer">✅ 3</div>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="pcard-head"><div class="pcard-icon">🔴</div><div><div class="pcard-name">Игрок 4</div><div class="pcard-lbl">Count the steps — разный алгоритм</div></div></div>
+        <div class="pcard-body">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="padding:10px 12px;background:var(--g1l);border-radius:8px;border-left:3px solid var(--g1)">
+              <div style="font-size:10px;font-weight:800;color:var(--g1d);letter-spacing:1px;margin-bottom:6px">🔵 ГРУППА 1</div>
+              <div class="algo-box" style="font-size:11px;margin:0">wake up → wash face → breakfast → get dressed → backpack → leave home</div>
+              <div class="task-text" style="margin:6px 0 4px;font-size:12px">How many steps?</div>
+              <div class="answer">✅ 6</div>
+            </div>
+            <div style="padding:10px 12px;background:var(--g2l);border-radius:8px;border-left:3px solid var(--g2)">
+              <div style="font-size:10px;font-weight:800;color:var(--g2d);letter-spacing:1px;margin-bottom:6px">🟠 ГРУППА 2</div>
+              <div class="algo-box" style="font-size:11px;margin:0">brush teeth → wash face → pyjamas → lie down → close eyes</div>
+              <div class="task-text" style="margin:6px 0 4px;font-size:12px">How many steps?</div>
+              <div class="answer">✅ 5</div>
+            </div>
+            <div style="padding:10px 12px;background:var(--g3l);border-radius:8px;border-left:3px solid var(--g3)">
+              <div style="font-size:10px;font-weight:800;color:var(--g3d);letter-spacing:1px;margin-bottom:6px">🟢 ГРУППА 3</div>
+              <div class="algo-box" style="font-size:11px;margin:0">take can → fill → walk → water → put away</div>
+              <div class="task-text" style="margin:6px 0 4px;font-size:12px">How many steps?</div>
+              <div class="answer">✅ 5</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CHAPTER 5 ═══ -->
+<div class="page" id="page-ch5" style="--hero-col:var(--ch5);--hero-bg:#ecfeff">
+  <div class="page-hero">
+    <div class="ch-num">ГЛАВА 5 · ИНФОРМАТИКА</div>
+    <h2>🔀 ЯЗЫК РОБОТОВ</h2>
+    <span class="subj">Цифра кода: 4</span>
+    <div class="legend-box"><strong>Рэй:</strong> «Роботы-стражи застыли на развилке — программы содержат условия и циклы. Разберите алгоритмы!»</div>
+  </div>
+  <div class="page-body">
+    <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-label">Игроки 1–3 одинаковые для всех групп</div><div class="sdiv-line"></div></div>
+    <div class="players-grid">
+      <div class="pcard">
+        <div class="pcard-head"><div class="pcard-icon">🔵</div><div><div class="pcard-name">Игрок 1</div><div class="pcard-lbl">Ветвление</div></div></div>
+        <div class="pcard-body">
+          <div class="same-badge">📋 ВСЕ ГРУППЫ</div>
+          <div class="algo-box">
+            <span class="kw">ЕСЛИ</span> число больше 10<br>
+            <span class="indent"><span class="kw">ТО</span> напиши «большое»</span><br>
+            <span class="kw">ИНАЧЕ</span> напиши «маленькое»
+          </div>
+          <div class="task-text">Число = 7. Что напишет робот?</div>
+          <div class="answer">✅ маленькое</div>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="pcard-head"><div class="pcard-icon">🟢</div><div><div class="pcard-name">Игрок 2</div><div class="pcard-lbl">Ветвление</div></div></div>
+        <div class="pcard-body">
+          <div class="same-badge">📋 ВСЕ ГРУППЫ</div>
+          <div class="algo-box">
+            <span class="kw">ЕСЛИ</span> число чётное<br>
+            <span class="indent"><span class="kw">ТО</span> напиши «YES»</span><br>
+            <span class="kw">ИНАЧЕ</span> напиши «NO»
+          </div>
+          <div class="task-text">Число = 14. Что напишет робот?</div>
+          <div class="answer">✅ YES</div>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="pcard-head"><div class="pcard-icon">🟡</div><div><div class="pcard-name">Игрок 3</div><div class="pcard-lbl">Цикл</div></div></div>
+        <div class="pcard-body">
+          <div class="same-badge">📋 ВСЕ ГРУППЫ</div>
+          <div class="algo-box">
+            <span class="kw">ПОВТОРЯЙ</span> 4 РАЗА<br>
+            <span class="indent">Шагнуть вперёд</span><br>
+            <span class="indent">Повернуть направо</span><br>
+            <span class="kw">КОНЕЦ ЦИКЛА</span>
+          </div>
+          <div class="task-text">Сколько раз повернул направо?</div>
+          <div class="answer">✅ 4</div>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="pcard-head"><div class="pcard-icon">🔴</div><div><div class="pcard-name">Игрок 4</div><div class="pcard-lbl">Составь алгоритм — что получится?</div></div></div>
+        <div class="pcard-body">
+          <div class="same-badge">📋 ВСЕ ГРУППЫ</div>
+          <div class="algo-box">
+            1. Шагнуть вперёд &nbsp; 2. Повернуть направо<br>
+            3. Шагнуть вперёд &nbsp; 4. Повернуть направо<br>
+            5. Шагнуть вперёд &nbsp; 6. Повернуть направо<br>
+            7. Шагнуть вперёд &nbsp; 8. Повернуть направо
+          </div>
+          <div class="task-text">Какую фигуру нарисовал робот?</div>
+          <div class="answer">✅ Квадрат (4 стороны × 1 шаг + 4 поворота)</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CHAPTER 6 ═══ -->
+<div class="page" id="page-ch6" style="--hero-col:var(--ch6);--hero-bg:#fff1f2">
+  <div class="page-hero">
+    <div class="ch-num">ГЛАВА 6 · МАТЕМАТИКА</div>
+    <h2>🏙️ ФИНАЛЬНЫЙ СИГНАЛ</h2>
+    <span class="subj">Цифра кода: 4</span>
+    <div class="legend-box"><strong>Рэй и Байт:</strong> «Вы добрались до главного сервера! Финальное испытание — и Технолэнд вспомнит своё слово. Удачи!»</div>
+  </div>
+  <div class="page-body">
+    <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-label">Игроки 1–3 одинаковые для всех групп</div><div class="sdiv-line"></div></div>
+    <div class="players-grid">
+      <div class="pcard">
+        <div class="pcard-head"><div class="pcard-icon">🔵</div><div><div class="pcard-name">Игрок 1</div><div class="pcard-lbl">Задача в 2 действия</div></div></div>
+        <div class="pcard-body">
+          <div class="same-badge">📋 ВСЕ ГРУППЫ</div>
+          <div class="task-text">В мастерской было <strong>48 деталей</strong>. Использовали <strong>19</strong>, привезли ещё <strong>25</strong>. Сколько стало?</div>
+          <div class="answer">✅ 48 − 19 + 25 = 54</div>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="pcard-head"><div class="pcard-icon">🟢</div><div><div class="pcard-name">Игрок 2</div><div class="pcard-lbl">Деление с остатком</div></div></div>
+        <div class="pcard-body">
+          <div class="same-badge">📋 ВСЕ ГРУППЫ</div>
+          <div class="task-text">Рэй раздаёт <strong>25 батареек</strong> поровну <strong>4 роботам</strong>. Сколько каждому? Сколько остаток?</div>
+          <div class="answer">✅ по 6, остаток 1</div>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="pcard-head"><div class="pcard-icon">🟡</div><div><div class="pcard-name">Игрок 3</div><div class="pcard-lbl">Задача в 2 действия</div></div></div>
+        <div class="pcard-body">
+          <div class="same-badge">📋 ВСЕ ГРУППЫ</div>
+          <div class="task-text">В парке посадили <strong>36</strong> весной и <strong>27</strong> осенью. Потом <strong>18</strong> засохли. Сколько осталось?</div>
+          <div class="answer">✅ 36 + 27 − 18 = 45</div>
+        </div>
+      </div>
+      <div class="pcard">
+        <div class="pcard-head"><div class="pcard-icon">🔴</div><div><div class="pcard-name">Игрок 4</div><div class="pcard-lbl">Задача в 2 действия — разная</div></div></div>
+        <div class="pcard-body">
+          <div style="display:flex;flex-direction:column;gap:10px">
+            <div style="padding:10px 12px;background:var(--g1l);border-radius:8px;border-left:3px solid var(--g1)">
+              <div style="font-size:10px;font-weight:800;color:var(--g1d);letter-spacing:1px;margin-bottom:4px">🔵 ГРУППА 1</div>
+              <div class="task-text" style="margin:0 0 4px">8 роботов починили по 6 фонарей + ещё 12 вручную. Сколько всего?</div>
+              <div class="answer">✅ 8×6+12 = 60</div>
+            </div>
+            <div style="padding:10px 12px;background:var(--g2l);border-radius:8px;border-left:3px solid var(--g2)">
+              <div style="font-size:10px;font-weight:800;color:var(--g2d);letter-spacing:1px;margin-bottom:4px">🟠 ГРУППА 2</div>
+              <div class="task-text" style="margin:0 0 4px">8 батарей по 9 единиц, потом использовали 24. Сколько осталось?</div>
+              <div class="answer">✅ 8×9−24 = 48</div>
+            </div>
+            <div style="padding:10px 12px;background:var(--g3l);border-radius:8px;border-left:3px solid var(--g3)">
+              <div style="font-size:10px;font-weight:800;color:var(--g3d);letter-spacing:1px;margin-bottom:4px">🟢 ГРУППА 3</div>
+              <div class="task-text" style="margin:0 0 4px">9 команд по 6 роботов, 18 ушли на задание. Сколько осталось?</div>
+              <div class="answer">✅ 9×6−18 = 36</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CODE PAGE ═══ -->
+<div class="page" id="page-code">
+  <div class="page-hero" style="--hero-col:#141c2e;--hero-bg:#f8fafc">
+    <div class="ch-num">СПРАВОЧНИК</div>
+    <h2>🔐 ОТВЕТЫ И КОД</h2>
+    <span class="subj" style="background:#f1f5f9;color:#475569">Код одинаковый для всех трёх групп</span>
+  </div>
+  <div class="page-body">
+    <div class="code-table">
+      <div class="code-cell"><div class="cc-ch">ГЛ. 1</div><div class="cc-dig">8</div></div>
+      <div class="code-cell"><div class="cc-ch">ГЛ. 2</div><div class="cc-dig">3</div></div>
+      <div class="code-cell"><div class="cc-ch">ГЛ. 3</div><div class="cc-dig">7</div></div>
+      <div class="code-cell"><div class="cc-ch">ГЛ. 4</div><div class="cc-dig">3</div></div>
+      <div class="code-cell"><div class="cc-ch">ГЛ. 5</div><div class="cc-dig">4</div></div>
+      <div class="code-cell"><div class="cc-ch">ГЛ. 6</div><div class="cc-dig">4</div></div>
+    </div>
+    <div style="text-align:center;font-family:'Bebas Neue',sans-serif;font-size:32px;letter-spacing:12px;color:var(--ink);margin-bottom:32px">8 · 3 · 7 · 3 · 4 · 4</div>
+
+    <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-label">Слова групп</div><div class="sdiv-line"></div></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:32px">
+      <div style="background:var(--g1l);border:2px solid var(--g1);border-radius:14px;padding:24px;text-align:center">
+        <div style="font-size:24px;margin-bottom:6px">🔵</div>
+        <div style="font-size:11px;font-weight:800;color:var(--g1d);letter-spacing:2px;margin-bottom:4px">ГРУППА 1</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--g1d);letter-spacing:3px">РАЗВИВАЕМ</div>
+      </div>
+      <div style="background:var(--g2l);border:2px solid var(--g2);border-radius:14px;padding:24px;text-align:center">
+        <div style="font-size:24px;margin-bottom:6px">🟠</div>
+        <div style="font-size:11px;font-weight:800;color:var(--g2d);letter-spacing:2px;margin-bottom:4px">ГРУППА 2</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--g2d);letter-spacing:3px">ТЕХНОЛЭНД</div>
+      </div>
+      <div style="background:var(--g3l);border:2px solid var(--g3);border-radius:14px;padding:24px;text-align:center">
+        <div style="font-size:24px;margin-bottom:6px">🟢</div>
+        <div style="font-size:11px;font-weight:800;color:var(--g3d);letter-spacing:2px;margin-bottom:4px">ГРУППА 3</div>
+        <div style="font-family:'Bebas Neue',sans-serif;font-size:28px;color:var(--g3d);letter-spacing:3px">ВМЕСТЕ</div>
+      </div>
+    </div>
+
+    <div class="sdiv"><div class="sdiv-line"></div><div class="sdiv-label">Итоговое послание</div><div class="sdiv-line"></div></div>
+    <div style="background:var(--ink);border-radius:16px;padding:32px;text-align:center">
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(24px,4vw,48px);letter-spacing:4px;color:#fff;line-height:1.2">РАЗВИВАЕМ ТЕХНОЛЭНД ВМЕСТЕ</div>
+      <div style="margin-top:12px;font-size:13px;color:rgba(255,255,255,.5)">Феномен урока: что нужно городу и человеку, чтобы развиваться?</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<script>
+function nav(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.sb-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.getElementById('btn-'+id).classList.add('active');
+  window.scrollTo(0,0);
+}
+
+function showGroup(chapter, group, btn){
+  const page = document.getElementById('page-'+chapter);
+  page.querySelectorAll('.g-panel').forEach(p=>p.classList.remove('active'));
+  page.querySelectorAll('.gtab').forEach(b=>b.classList.remove('active'));
+  document.getElementById(chapter+'-'+group).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>
